@@ -6,3 +6,85 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: echo Build
+env:
+- name: Checkout repository
+uses: actions/checkout@v4
+
+
+- name: Set up JDK 17
+uses: actions/setup-java@v4
+with:
+distribution: 'temurin'
+java-version: '17'
+
+
+- name: Cache Maven packages
+uses: actions/cache@v4
+with:
+path: ~/.m2/repository
+key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+restore-keys: |
+${{ runner.os }}-maven-
+
+
+- name: Compile
+run: mvn -B -q clean compile
+
+
+- name: Run tests & generate Jacoco report
+run: mvn -B -q test jacoco:report
+
+
+- name: SonarQube Scan
+uses: sonarsource/sonarqube-scan-action@v3
+env:
+SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+with:
+projectBaseDir: .
+args: >
+-Dsonar.projectKey=secure-ci-cd-maven-app
+-Dsonar.java.binaries=target/classes
+-Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+
+
+- name: Package
+run: mvn -B -q -DskipTests package
+
+
+- name: OWASP Dependency-Check
+uses: jeremylong/gh-action-dependency-check@v5
+with:
+project: "secure-ci-cd-maven-app"
+path: "."
+format: "ALL"
+out: "dependency-check-report"
+failOnCVSS: 7
+
+
+- name: Upload build artifacts
+uses: actions/upload-artifact@v4
+with:
+name: build-artifacts
+path: |
+target/*.jar
+dependency-check-report/
+target/site/jacoco/
+
+
+- name: Deploy to Nexus (snapshot or release)
+if: github.ref == 'refs/heads/main'
+run: |
+echo "Detected project version from pom.xml"
+VERSION=$(mvn -q -Dexec.executable=echo -Dexec.args='${project.version}' --non-recursive exec:exec)
+echo "Project version: $VERSION"
+if [[ "${VERSION}" == *"-SNAPSHOT"* ]]; then
+echo "Deploying snapshot to ${{ secrets.NEXUS_SNAPSHOT_URL }}"
+mvn -B -DskipTests deploy -DaltDeploymentRepository=nexus::default::${{ secrets.NEXUS_SNAPSHOT_URL }}
+else
+echo "Deploying release to ${{ secrets.NEXUS_RELEASE_URL }}"
+mvn -B -DskipTests deploy -DaltDeploymentRepository=nexus::default::${{ secrets.NEXUS_RELEASE_URL }}
+fi
+env:
+NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}

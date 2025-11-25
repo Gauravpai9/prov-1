@@ -1,1 +1,30 @@
-package com.example.app; public class App { public static void main(String[] a){ System.out.println("Hello"); }}
+package com.example.demo;
+
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+
+@SpringBootApplication
+public class DemoApplication {
+public static void main(String[] args) {
+SpringApplication.run(DemoApplication.class, args);
+}
+}
+
+package com.example.demo.controller;
+
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+
+@RestController
+public class HelloController {
+
+
+@GetMapping("/hello")
+public String hello() {
+return "Hello from secure-ci-cd-maven-app!";
+}
+}

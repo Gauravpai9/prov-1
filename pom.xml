@@ -1,6 +1,57 @@
-<project>
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>com.example</groupId>
-  <artifactId>secure-ci-cd-maven-app</artifactId>
-  <version>1.0.0</version>
-</project>
+<?xml version="1.0" encoding="UTF-8"?>
+</properties>
+
+
+<dependencies>
+<!-- Spring Boot starter (minimal) -->
+<dependency>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-web</artifactId>
+<version>3.2.4</version>
+</dependency>
+
+
+<!-- Test -->
+<dependency>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-test</artifactId>
+<version>3.2.4</version>
+<scope>test</scope>
+</dependency>
+</dependencies>
+
+
+<build>
+<plugins>
+<!-- Spring Boot plugin -->
+<plugin>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-maven-plugin</artifactId>
+<version>3.2.4</version>
+</plugin>
+
+
+<!-- Jacoco plugin -->
+<plugin>
+<groupId>org.jacoco</groupId>
+<artifactId>jacoco-maven-plugin</artifactId>
+<version>${jacoco.version}</version>
+<executions>
+<execution>
+<id>prepare-agent</id>
+<goals>
+<goal>prepare-agent</goal>
+</goals>
+</execution>
+<execution>
+<id>report</id>
+<phase>verify</phase>
+<goals>
+<goal>report</goal>
+</goals>
+</execution>
+</executions>
+</plugin>
+<!-- Maven deploy uses server credentials; we will use altDeploymentRepository in workflow -->
+</plugins>
+</build>

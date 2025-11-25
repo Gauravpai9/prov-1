@@ -1,1 +1,27 @@
-package com.example.app; import org.junit.Test; public class AppTest { @Test public void test(){ assert true; }}
+package com.example.demo.controller;
+
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+
+
+@WebMvcTest(HelloController.class)
+public class HelloControllerTest {
+
+
+@Autowired
+private MockMvc mockMvc;
+
+
+@Test
+public void helloEndpointReturnsText() throws Exception {
+mockMvc.perform(get("/hello"))
+.andExpect(status().isOk())
+.andExpect(content().string("Hello from secure-ci-cd-maven-app!"));
+}
+}
